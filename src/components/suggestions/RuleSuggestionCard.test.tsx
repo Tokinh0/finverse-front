@@ -28,14 +28,54 @@ describe("RuleSuggestionCard", () => {
     );
   });
 
-  it("previews the affected transactions, marking the ones it keeps", async () => {
+  it("lists the matched transactions, marking the ones it keeps", () => {
     renderCard(ruleSuggestion(), false);
 
-    await userEvent.click(screen.getByRole("button", { name: "Show affected transactions" }));
     const rows = within(screen.getByRole("table")).getAllByRole("row");
     expect(rows[1]).toHaveTextContent("03/02/2025UBER TRIP SPR$ •••Outros / OutrosTransporte / Uber");
     expect(rows[2]).toHaveTextContent("Kept (your choice)");
     expect(screen.queryByText(/25,50/)).not.toBeInTheDocument();
+  });
+
+  it("marks transactions already in the rule's subcategory and folds long lists", async () => {
+    const base = ruleSuggestion();
+    const row = base.preview!.transactions[0];
+    const unchanged = Array.from({ length: 6 }, (_, i) => ({
+      ...row, id: 100 + i, name: `UBER TRIP ${i}`, kept: false, unchanged: true, from: row.to,
+    }));
+    renderCard({ ...base, preview: { ...base.preview!, transactions: [row, ...unchanged] } });
+
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 5);
+    expect(within(table).getAllByRole("row")[2]).toHaveTextContent("UBER TRIP 0R$ 25,50Transporte / UberAlready here");
+
+    await userEvent.click(screen.getByRole("button", { name: "Show all 7 transactions" }));
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 7);
+    await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 5);
+  });
+
+  it("sorts the transactions by a column, then the other way", async () => {
+    const base = ruleSuggestion();
+    const [row] = base.preview!.transactions;
+    const rows = [
+      { ...row, id: 1, name: "B MIDDLE", amount: 20, transaction_date: "2025-01-10" },
+      { ...row, id: 2, name: "a small", amount: 5, transaction_date: "2025-03-10" },
+      { ...row, id: 3, name: "C BIG", amount: 90, transaction_date: "2025-02-10" },
+    ];
+    renderCard({ ...base, preview: { ...base.preview!, transactions: rows } });
+    const names = () => within(screen.getByRole("table")).getAllByRole("row").slice(1).map((tr) => tr.children[1].textContent);
+
+    expect(names()).toEqual(["B MIDDLE", "a small", "C BIG"]); // the API's order until a column is picked
+    await userEvent.click(screen.getByRole("button", { name: /^Amount/ }));
+    expect(names()).toEqual(["C BIG", "B MIDDLE", "a small"]);
+    expect(screen.getByRole("columnheader", { name: /^Amount/ })).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(screen.getByRole("button", { name: /^Amount/ }));
+    expect(names()).toEqual(["a small", "B MIDDLE", "C BIG"]);
+    await userEvent.click(screen.getByRole("button", { name: /^Date/ }));
+    expect(names()).toEqual(["a small", "C BIG", "B MIDDLE"]);
+    await userEvent.click(screen.getByRole("button", { name: /^Name/ }));
+    expect(names()).toEqual(["a small", "B MIDDLE", "C BIG"]);
   });
 
   it("accepts with the chosen re-apply scope", async () => {

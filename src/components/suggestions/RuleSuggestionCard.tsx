@@ -7,12 +7,13 @@ import TuneOutlined from "@mui/icons-material/TuneOutlined";
 import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
 import { useState, type ReactNode } from "react";
 import { Badge, Button, Card, Form, Table } from "react-bootstrap";
-import type { Category, Reapply, RuleSuggestion, SubcategoryRef } from "../../types";
+import type { Category, Reapply, RuleSuggestion, SubcategoryRef, TransactionSort } from "../../types";
 import { formatIsoDate } from "../../utils/dates";
 import { formatCurrency } from "../../utils/formatter";
 import { amountInputValue, amountRangeLabel, parseAmountRange } from "../../utils/amountRange";
-import { confidenceLabel, originHelp, originLabel, ruleTitle } from "../../utils/suggestions";
+import { confidenceLabel, originHelp, originLabel, ruleTitle, sortPreviewRows } from "../../utils/suggestions";
 import AmountRangeFields from "../AmountRangeFields";
+import SortableHeader from "../SortableHeader";
 import InfoTip from "./InfoTip";
 import SubcategorySelect from "./SubcategorySelect";
 import { useI18n } from "../../i18n/context";
@@ -30,7 +31,6 @@ interface Props {
   onNewSubcategory?: (select: (subcategoryId: number) => void) => void;
 }
 
-
 const ACTION_ICONS: Record<RuleSuggestion["action"], ReactNode> = {
   create: <AddCircleOutlineOutlined sx={{ fontSize: 14 }} className="me-1" aria-hidden />,
   update: <EditOutlined sx={{ fontSize: 14 }} className="me-1" aria-hidden />,
@@ -47,6 +47,9 @@ const rangeSuffix = (rule: { min_amount?: number | null; max_amount?: number | n
 
 const REAPPLY_OPTIONS: Reapply[] = ["uncategorized", "all", "none"];
 
+/** transactions listed before "Show all" */
+const INLINE_ROWS = 5;
+
 /** One proposed rule change: the rule, why, how sure, and exactly what it would move. */
 export default function RuleSuggestionCard({ suggestion, guide = false, categories, showTotals, onAccept, onReject, onNewSubcategory }: Props) {
   const { t } = useI18n();
@@ -59,9 +62,12 @@ export default function RuleSuggestionCard({ suggestion, guide = false, categori
   const [minAmount, setMinAmount] = useState(amountInputValue(suggestion.proposed?.min_amount));
   const [maxAmount, setMaxAmount] = useState(amountInputValue(suggestion.proposed?.max_amount));
   const [rangeError, setRangeError] = useState<string | null>(null);
-  const [showPreview, setShowPreview] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [sort, setSort] = useState<TransactionSort | null>(null);
   const [busy, setBusy] = useState(false);
   const preview = suggestion.preview;
+  const previewRows = sortPreviewRows(preview?.transactions ?? [], sort);
+  const visibleRows = showAll ? previewRows : previewRows.slice(0, INLINE_ROWS);
   const mark = (name: string) => (guide ? name : undefined);
 
   const run = async (action: () => Promise<void>) => {
@@ -145,37 +151,37 @@ export default function RuleSuggestionCard({ suggestion, guide = false, categori
             <span data-testid="rule-impact">
               {r.impact(preview.matched, preview.counts.uncategorized, preview.counts.keyword, preview.counts.kept)}
             </span>{" "}
-            <InfoTip label={tips.impact}>{r.impactHelp}</InfoTip>{" "}
-            {preview.transactions.length > 0 && (
-              <Button variant="link" size="sm" className="p-0 align-baseline" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>
-                {showPreview ? r.hideAffected : r.showAffected}
-              </Button>
-            )}
-            {showPreview && (
+            <InfoTip label={tips.impact}>{r.impactHelp}</InfoTip>
+            {previewRows.length > 0 && (
               <Table size="sm" responsive className="mt-2 mb-0">
                 <thead>
                   <tr>
-                    <th>{r.columns.date}</th>
-                    <th>{r.columns.name}</th>
-                    <th className="text-end">{r.columns.amount}</th>
-                    <th>{r.columns.now}</th>
-                    <th>{r.columns.after}</th>
+                    <SortableHeader column="date" label={r.columns.date} sort={sort} onSort={setSort} />
+                    <SortableHeader column="name" label={r.columns.name} sort={sort} onSort={setSort} />
+                    <SortableHeader column="amount" label={r.columns.amount} sort={sort} onSort={setSort} className="text-end" />
+                    <SortableHeader column="category" label={r.columns.now} sort={sort} onSort={setSort} />
+                    <th scope="col">{r.columns.after}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {preview.transactions.map((row) => (
-                    <tr key={row.id} className={row.kept ? "text-muted" : undefined}>
+                  {visibleRows.map((row) => (
+                    <tr key={row.id} className={row.kept || row.unchanged ? "text-muted" : undefined}>
                       <td className="text-nowrap">{formatIsoDate(row.transaction_date)}</td>
                       <td className="text-break">{row.name}</td>
                       <td className="text-end text-nowrap" style={{ fontVariantNumeric: "tabular-nums" }}>
                         {showTotals ? formatCurrency(row.amount) : t.common.hiddenAmount}
                       </td>
                       <td>{subLabel(row.from)}</td>
-                      <td>{row.kept ? r.kept : subLabel(row.to)}</td>
+                      <td>{row.kept ? r.kept : row.unchanged ? r.unchanged : subLabel(row.to)}</td>
                     </tr>
                   ))}
                 </tbody>
               </Table>
+            )}
+            {previewRows.length > INLINE_ROWS && (
+              <Button variant="link" size="sm" className="p-0" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+                {showAll ? r.showFewer : r.showAll(previewRows.length)}
+              </Button>
             )}
           </div>
         )}

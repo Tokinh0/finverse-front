@@ -1,5 +1,5 @@
 import { messages } from "../i18n/locale";
-import type { CategorizationProgressMonth, CategorizationSource, CategorySuggestion, RuleSuggestion } from "../types";
+import type { CategorizationProgressMonth, CategorizationSource, CategorySuggestion, RulePreviewRow, RuleSuggestion, SubcategoryRef, TransactionSort } from "../types";
 import { OTHER_COLOR, SERIES_COLORS, formatPct, shortMonth } from "./health";
 
 /** 0.874 -> "87%" */
@@ -67,4 +67,28 @@ export function progressHeadline(months: CategorizationProgressMonth[]) {
     text: t.headline(formatPct(latest.keyword_share), shortMonth(latest.month)),
     change: change === null ? null : change === 0 ? t.same : t.change(change > 0 ? "↑" : "↓", Math.abs(change), shortMonth(previous!.month)),
   };
+}
+
+// ---- rule preview -----------------------------------------------------------------------------
+
+const subcategoryName = (sub: SubcategoryRef | null) => (sub ? `${sub.category} / ${sub.name}` : "");
+const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" });
+
+/** The preview rows in the chosen order; null keeps the API's (what moves first, newest first). */
+export function sortPreviewRows(rows: RulePreviewRow[], sort: TransactionSort | null): RulePreviewRow[] {
+  if (!sort) return rows;
+  const [column, direction] = sort.split("_") as [string, "asc" | "desc"];
+  const compare = (a: RulePreviewRow, b: RulePreviewRow) => {
+    switch (column) {
+      case "date":
+        return a.transaction_date.localeCompare(b.transaction_date);
+      case "amount":
+        return a.amount - b.amount;
+      case "name":
+        return byName(a.name, b.name);
+      default:
+        return byName(subcategoryName(a.from), subcategoryName(b.from));
+    }
+  };
+  return [...rows].sort((a, b) => (direction === "asc" ? compare(a, b) : compare(b, a)));
 }

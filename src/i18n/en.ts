@@ -817,10 +817,11 @@ export const en = {
           kept > 0 ? `, ${kept} you categorized yourself (kept as they are)` : ""
         }.`,
       impactHelp: "Worked out by Finverse with your real rules, not by Claude. Transactions you categorized yourself are never moved by a rule.",
-      showAffected: "Show affected transactions",
-      hideAffected: "Hide affected transactions",
+      showAll: (n: number) => `Show all ${n} transactions`,
+      showFewer: "Show fewer",
       columns: { date: "Date", name: "Name", amount: "Amount", now: "Now", after: "After" },
       kept: "Kept (your choice)",
+      unchanged: "Already here",
       keyword: "Keyword",
       ruleSubcategory: "Rule subcategory",
       previewUpdates: "The preview updates after saving.",

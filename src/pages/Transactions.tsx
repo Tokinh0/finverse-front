@@ -15,13 +15,12 @@ import { MonthlyStatementPresenter } from "../presenters/MonthlyStatementPresent
 import { formatIsoDate } from "../utils/dates";
 import { formatCurrency } from "../utils/formatter";
 import { messages } from "../i18n/locale";
+import SortableHeader from "../components/SortableHeader";
 import {
   DEFAULT_SORT,
   TRANSACTION_SORTS,
-  columnSortState,
   isTransactionSort,
   monthRange,
-  nextColumnSort,
   type DateRange,
   type SortableColumn,
 } from "../utils/transactionFilters";
@@ -186,25 +185,9 @@ export default function Transactions({ showTotals }: Props) {
     });
   };
 
-  const sortHeader = (column: SortableColumn, label: string, className?: string) => {
-    const state = columnSortState(column, sort);
-    const next = nextColumnSort(column, sort);
-    return (
-      <th scope="col" className={className} aria-sort={state ?? "none"}>
-        <button
-          type="button"
-          className="btn btn-link p-0 text-reset fw-semibold text-decoration-none text-nowrap"
-          title={tx.sortColumn(label)}
-          onClick={() => updateFilters({ sort: next === DEFAULT_SORT ? "" : next })}
-        >
-          {label}{" "}
-          <span aria-hidden="true" className={state ? "" : "text-muted opacity-50"}>
-            {state === "ascending" ? "▲" : state === "descending" ? "▼" : "↕"}
-          </span>
-        </button>
-      </th>
-    );
-  };
+  const sortHeader = (column: SortableColumn, label: string, className?: string) => (
+    <SortableHeader column={column} label={label} sort={sort} className={className} onSort={(next) => updateFilters({ sort: next === DEFAULT_SORT ? "" : next })} />
+  );
 
   return (
     <Container className="mt-4 text-start">

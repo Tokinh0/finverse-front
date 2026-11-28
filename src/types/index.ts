@@ -395,6 +395,8 @@ export interface RulePreviewRow {
   categorization_source: CategorizationSource;
   /** the owner's own decision: the rule leaves it alone */
   kept: boolean;
+  /** matched by the rule but already where it would put it: nothing changes */
+  unchanged: boolean;
   from: SubcategoryRef | null;
   to: SubcategoryRef | null;
 }
