@@ -822,10 +822,11 @@ export const pt: Messages = {
           kept > 0 ? `, ${kept} que você mesmo categorizou (mantidas como estão)` : ""
         }.`,
       impactHelp: "Calculado pelo Finverse com as suas regras reais, não pelo Claude. Transações que você mesmo categorizou nunca são movidas por uma regra.",
-      showAffected: "Ver transações afetadas",
-      hideAffected: "Ocultar transações afetadas",
+      showAll: (n: number) => `Ver todas as ${n} transações`,
+      showFewer: "Mostrar menos",
       columns: { date: "Data", name: "Nome", amount: "Valor", now: "Agora", after: "Depois" },
       kept: "Mantida (sua escolha)",
+      unchanged: "Já está aqui",
       keyword: "Palavra-chave",
       ruleSubcategory: "Subcategoria da regra",
       previewUpdates: "A prévia é atualizada depois de salvar.",

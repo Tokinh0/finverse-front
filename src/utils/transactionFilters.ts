@@ -27,8 +27,8 @@ export const SORTABLE_COLUMNS = {
 
 export type SortableColumn = keyof typeof SORTABLE_COLUMNS;
 
-/** "ascending" / "descending" when the list is sorted by this column, else undefined. */
-export function columnSortState(column: SortableColumn, sort: TransactionSort): "ascending" | "descending" | undefined {
+/** "ascending" / "descending" when the list is sorted by this column, else undefined (also for no sort). */
+export function columnSortState(column: SortableColumn, sort: TransactionSort | null): "ascending" | "descending" | undefined {
   const { asc, desc } = SORTABLE_COLUMNS[column];
   if (sort === asc) return "ascending";
   if (sort === desc) return "descending";
@@ -36,7 +36,7 @@ export function columnSortState(column: SortableColumn, sort: TransactionSort): 
 }
 
 /** The sort after clicking a column header: its usual direction first, then the other one. */
-export function nextColumnSort(column: SortableColumn, sort: TransactionSort): TransactionSort {
+export function nextColumnSort(column: SortableColumn, sort: TransactionSort | null): TransactionSort {
   const options = SORTABLE_COLUMNS[column];
   const state = columnSortState(column, sort);
   if (state === "ascending") return options.desc;
