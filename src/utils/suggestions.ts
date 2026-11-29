@@ -1,5 +1,5 @@
 import { messages } from "../i18n/locale";
-import type { CategorizationProgressMonth, CategorizationSource, CategorySuggestion, RulePreviewRow, RuleSuggestion, SubcategoryRef, TransactionSort } from "../types";
+import type { CategorizationProgressMonth, CategorizationSource, ProgressSource, CategorySuggestion, RulePreviewRow, RuleSuggestion, SubcategoryRef, TransactionSort } from "../types";
 import { OTHER_COLOR, SERIES_COLORS, formatPct, shortMonth } from "./health";
 
 /** 0.874 -> "87%" */
@@ -12,13 +12,13 @@ export const sourceLabel = (source: CategorizationSource) => messages().suggesti
  * Colors follow the source (fixed slots of the validated palette); "not categorized yet" is the
  * neutral gray. STACK_ORDER keeps the CVD-validated adjacency: rules, manual, accepted, gray.
  */
-export const SOURCE_COLORS: Record<CategorizationSource, string> = {
+export const SOURCE_COLORS: Record<ProgressSource, string> = {
   keyword: SERIES_COLORS[0],
   ai_accepted: SERIES_COLORS[1],
   manual: SERIES_COLORS[2],
   uncategorized: OTHER_COLOR,
 };
-export const STACK_ORDER: CategorizationSource[] = ["keyword", "manual", "ai_accepted", "uncategorized"];
+export const STACK_ORDER: ProgressSource[] = ["keyword", "manual", "ai_accepted", "uncategorized"];
 
 /** What each origin means, for tooltips. */
 export const originHelp = (origin: CategorySuggestion["origin"] | RuleSuggestion["origin"]) => messages().suggestions.originHelp[origin];
