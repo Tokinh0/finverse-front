@@ -1,6 +1,10 @@
 import { apiRequest } from "./client";
 import { clearSessionToken, currentSessionToken, setSessionToken } from "./session";
 import type {
+  BusinessDetail,
+  BusinessesPage,
+  BusinessMergeSuggestion,
+  BusinessSort,
   CategorizationProgressMonth,
   CategorySuggestion,
   AssetValuation,
@@ -161,6 +165,25 @@ export const transactionsApi = {
   /** "no idea": keep it in Outros and stop suggesting for it */
   markUnknown: (id: number) => apiRequest<Transaction>(`/transactions/${id}/unknown`, { method: "POST" }),
   unmarkUnknown: (id: number) => apiRequest<Transaction>(`/transactions/${id}/unknown`, { method: "DELETE" }),
+  /** the owner's note for one transaction; blank clears it */
+  updateMemo: (id: number, memo: string) => apiRequest<Transaction>(`/transactions/${id}/memo`, { method: "PATCH", json: { memo } }),
+};
+
+export const businessesApi = {
+  list: (params: { q?: string; kind?: string; sort?: BusinessSort; page?: number; per_page?: number } = {}) =>
+    apiRequest<BusinessesPage>(`/businesses${toQuery(params)}`),
+  get: (id: number) => apiRequest<BusinessDetail>(`/businesses/${id}`),
+  update: (id: number, business: { name?: string; notes?: string; default_subcategory_id?: number | "" }) =>
+    apiRequest<{ business: BusinessDetail; updated_count: number }>(`/businesses/${id}`, { method: "PATCH", json: { business } }),
+  /** moves `otherId` into `id` */
+  merge: (id: number, otherId: number) =>
+    apiRequest<BusinessDetail>(`/businesses/${id}/merge`, { method: "POST", json: { other_id: otherId } }),
+  mergeSuggestions: () => apiRequest<BusinessMergeSuggestion[]>("/businesses/merge_suggestions"),
+  /** "not the same business" */
+  rejectMerge: (aliasKeys: [string, string]) =>
+    apiRequest("/businesses/reject_merge", { method: "POST", json: { alias_keys: aliasKeys } }),
+  /** moves one name, with its transactions, into a new business */
+  splitAlias: (aliasId: number) => apiRequest<BusinessDetail>(`/business_aliases/${aliasId}/split`, { method: "POST" }),
 };
 
 export const alertsApi = {

@@ -1,4 +1,7 @@
 import type {
+  Business,
+  BusinessDetail,
+  BusinessesPage,
   Asset,
   AssetValuation,
   AssetValuationRow,
@@ -71,6 +74,34 @@ export const transaction = (overrides: Partial<Transaction> = {}): Transaction =
 export const transactionsPage = (transactions: Transaction[], meta: Partial<TransactionsPage["meta"]> = {}): TransactionsPage => ({
   transactions,
   meta: { total_count: transactions.length, total_amount: 60.28, page: 1, per_page: 50, months: ["2025-03", "2025-02"], ...meta },
+});
+
+export const business = (overrides: Partial<Business> = {}): Business => ({
+  id: 700,
+  name: "Padaria Exemplo",
+  named_by_owner: false,
+  kind: "company",
+  notes: null,
+  default_subcategory: null,
+  aliases: [{ id: 1, key: "cnpj:11222333", label: "11222333000181 PADARIA EXEMPLO", source: "document" }],
+  locations: [{ id: 1, cnpj: "11222333000181" }],
+  stats: { transactions_count: 3, spent: 120.5, received: 0, first_date: "2025-01-05", last_date: "2025-03-02" },
+  ...overrides,
+});
+
+export const businessDetail = (overrides: Partial<BusinessDetail> = {}): BusinessDetail => ({
+  ...business(),
+  monthly: [
+    { month: "2025-02", count: 0, spent: 0 },
+    { month: "2025-03", count: 2, spent: 80.5 },
+  ],
+  subcategories: [{ id: 10, name: "Food", category_name: "Conforto", color_code: "#ff0000", count: 3, amount: 120.5 }],
+  ...overrides,
+});
+
+export const businessesPage = (businesses: Business[], meta: Partial<BusinessesPage["meta"]> = {}): BusinessesPage => ({
+  businesses,
+  meta: { total_count: businesses.length, page: 1, per_page: 50, sort: "spent_desc", ...meta },
 });
 
 export const categorySuggestion = (overrides: Partial<CategorySuggestion> = {}): CategorySuggestion => ({

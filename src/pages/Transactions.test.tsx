@@ -63,6 +63,18 @@ describe("Transactions", () => {
     );
   });
 
+  it("links the business and filters by it", async () => {
+    vi.mocked(transactionsApi.list).mockResolvedValue(transactionsPage([transaction({ business: { id: 700, name: "Padaria Exemplo" } })]));
+    renderPage("/transactions?business_id=700");
+
+    expect(await screen.findByRole("link", { name: "Padaria Exemplo" })).toHaveAttribute("href", "/businesses/700");
+    expect(screen.getByTestId("business-filter")).toHaveTextContent("Business: Padaria Exemplo");
+    expect(transactionsApi.list).toHaveBeenCalledWith(expect.objectContaining({ business_id: "700" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Show all businesses" }));
+    await waitFor(() => expect(screen.getByTestId("location")).not.toHaveTextContent("business_id"));
+  });
+
   it("hides amounts when totals are hidden", async () => {
     renderPage("/transactions", false);
 
@@ -94,7 +106,8 @@ describe("Transactions", () => {
     await userEvent.type(screen.getByLabelText("Search"), "uber");
 
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("?q=uber"));
-    expect(transactionsApi.list).toHaveBeenLastCalledWith({ q: "uber", page: 1, per_page: 50 });
+    // The list loads in an effect after the URL changes, so wait for the call too.
+    await waitFor(() => expect(transactionsApi.list).toHaveBeenLastCalledWith({ q: "uber", page: 1, per_page: 50 }));
   });
 
   it("paginates", async () => {
