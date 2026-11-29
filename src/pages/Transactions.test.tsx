@@ -106,7 +106,8 @@ describe("Transactions", () => {
     await userEvent.type(screen.getByLabelText("Search"), "uber");
 
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("?q=uber"));
-    expect(transactionsApi.list).toHaveBeenLastCalledWith({ q: "uber", page: 1, per_page: 50 });
+    // The list loads in an effect after the URL changes, so wait for the call too.
+    await waitFor(() => expect(transactionsApi.list).toHaveBeenLastCalledWith({ q: "uber", page: 1, per_page: 50 }));
   });
 
   it("paginates", async () => {
