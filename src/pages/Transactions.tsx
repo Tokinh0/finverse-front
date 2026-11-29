@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { detailParts } from "../utils/transactionDetails";
 import { Alert, Badge, Button, Col, Container, Form, Row, Table } from "react-bootstrap";
 import { Link, useSearchParams } from "react-router-dom";
 import { categoriesApi, statementsApi, suggestionsApi, transactionsApi } from "../api";
@@ -366,7 +367,17 @@ export default function Transactions({ showTotals }: Props) {
                       <td className="text-nowrap" style={{ fontVariantNumeric: "tabular-nums" }}>
                         {formatIsoDate(t.transaction_date)}
                       </td>
-                      <td className="text-break">{t.name}</td>
+                      <td className="text-break">
+                        {t.name}
+                        {(() => {
+                          const parts = detailParts(t.details, tx.details);
+                          return parts.length > 0 ? (
+                            <div className="small text-muted" aria-label={tx.details.label}>
+                              {parts.join(" · ")}
+                            </div>
+                          ) : null;
+                        })()}
+                      </td>
                       <td>
                         <span
                           className="d-inline-block rounded-circle me-2"
