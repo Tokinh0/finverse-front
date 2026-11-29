@@ -27,7 +27,16 @@ export const mockApiModule = () => ({
   keywordsApi: { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), health: vi.fn(async () => []) },
   assetsApi: { dashboard: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() },
   reportsApi: { monthlyByCategory: vi.fn(), monthlyBySubcategory: vi.fn(), financialHealth: vi.fn(), categorizationProgress: vi.fn() },
-  transactionsApi: { list: vi.fn(), recategorize: vi.fn(), markUnknown: vi.fn(), unmarkUnknown: vi.fn() },
+  transactionsApi: { list: vi.fn(), recategorize: vi.fn(), markUnknown: vi.fn(), unmarkUnknown: vi.fn(), updateMemo: vi.fn() },
+  businessesApi: {
+    list: vi.fn(),
+    get: vi.fn(),
+    update: vi.fn(),
+    merge: vi.fn(),
+    mergeSuggestions: vi.fn(async () => []),
+    rejectMerge: vi.fn(),
+    splitAlias: vi.fn(),
+  },
   alertsApi: { list: vi.fn(), dismiss: vi.fn(), restore: vi.fn() },
   settingsApi: {
     claude: vi.fn(),

@@ -13,6 +13,7 @@ interface Props {
 const LINKS = [
   { to: "/market", key: "market" },
   { to: "/transactions", key: "transactions" },
+  { to: "/businesses", key: "businesses" },
   { to: "/alerts", key: "reviewCharges" },
   { to: "/categorization", key: "categorization" },
   { to: "/assets", key: "assets" },

@@ -9,6 +9,7 @@ import SuggestionChip from "../components/suggestions/SuggestionChip";
 import DateRangeFilter from "../components/transactions/DateRangeFilter";
 import RecategorizeModal from "../components/transactions/RecategorizeModal";
 import StatementsPanel from "../components/transactions/StatementsPanel";
+import TransactionMemo from "../components/transactions/TransactionMemo";
 import { useSuggestionsSummary } from "../hooks/suggestionsSummary";
 import { useI18n } from "../i18n/context";
 import type { Category, RecategorizeResult, RuleSuggestion, Transaction, TransactionFilters, TransactionsPage } from "../types";
@@ -33,7 +34,7 @@ interface Props {
 const PER_PAGE = 50;
 // Everything here lives in the URL, so links and the back button keep it. `month` (older links,
 // e.g. from Financial health) is read as that month's date range.
-const FILTER_KEYS = ["from", "to", "monthly_statement_id", "category_id", "subcategory_id", "transaction_type", "q", "unknown"] as const;
+const FILTER_KEYS = ["from", "to", "monthly_statement_id", "category_id", "subcategory_id", "transaction_type", "q", "unknown", "business_id"] as const;
 type FilterKey = (typeof FILTER_KEYS)[number] | "sort" | "page";
 const BULK_CONFIDENCE = 0.9;
 
@@ -293,6 +294,23 @@ export default function Transactions({ showTotals }: Props) {
                 </Button>
               </Badge>
             )}
+            {filters.business_id && (
+              <Badge bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 fw-normal" data-testid="business-filter">
+                {tx.businessFilter(
+                  data?.transactions.find((row) => String(row.business?.id) === filters.business_id)?.business?.name ?? `#${filters.business_id}`,
+                )}
+                <Button
+                  size="sm"
+                  variant="link"
+                  className="p-0 lh-1 text-reset"
+                  aria-label={tx.clearBusiness}
+                  title={tx.clearBusiness}
+                  onClick={() => updateFilters({ business_id: "" })}
+                >
+                  ✕
+                </Button>
+              </Badge>
+            )}
             {hasFilters && (
               <Button size="sm" variant="link" className="p-0 ms-auto" onClick={clearFilters}>
                 {tx.clearFilters}
@@ -371,12 +389,23 @@ export default function Transactions({ showTotals }: Props) {
                         {t.name}
                         {(() => {
                           const parts = detailParts(t.details, tx.details);
-                          return parts.length > 0 ? (
+                          return parts.length > 0 || t.business ? (
                             <div className="small text-muted" aria-label={tx.details.label}>
+                              {t.business && <Link to={`/businesses/${t.business.id}`}>{t.business.name}</Link>}
+                              {t.business && parts.length > 0 && " · "}
                               {parts.join(" · ")}
                             </div>
                           ) : null;
                         })()}
+                        <TransactionMemo
+                          key={`${t.id}-${t.memo ?? ""}`}
+                          transaction={t}
+                          onSaved={(saved) =>
+                            setData((prev) =>
+                              prev && { ...prev, transactions: prev.transactions.map((row) => (row.id === saved.id ? saved : row)) },
+                            )
+                          }
+                        />
                       </td>
                       <td>
                         <span

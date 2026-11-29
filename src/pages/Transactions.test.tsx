@@ -63,6 +63,18 @@ describe("Transactions", () => {
     );
   });
 
+  it("links the business and filters by it", async () => {
+    vi.mocked(transactionsApi.list).mockResolvedValue(transactionsPage([transaction({ business: { id: 700, name: "Padaria Exemplo" } })]));
+    renderPage("/transactions?business_id=700");
+
+    expect(await screen.findByRole("link", { name: "Padaria Exemplo" })).toHaveAttribute("href", "/businesses/700");
+    expect(screen.getByTestId("business-filter")).toHaveTextContent("Business: Padaria Exemplo");
+    expect(transactionsApi.list).toHaveBeenCalledWith(expect.objectContaining({ business_id: "700" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Show all businesses" }));
+    await waitFor(() => expect(screen.getByTestId("location")).not.toHaveTextContent("business_id"));
+  });
+
   it("hides amounts when totals are hidden", async () => {
     renderPage("/transactions", false);
 

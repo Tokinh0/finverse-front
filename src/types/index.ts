@@ -99,7 +99,9 @@ export interface CreditDebitReport<T> {
 export type TransactionType = "credit" | "debit" | "unknown";
 
 /** How a transaction got its subcategory. "uncategorized" = still in the Outros fallback. */
-export type CategorizationSource = "keyword" | "ai_accepted" | "manual" | "uncategorized";
+export type ProgressSource = "keyword" | "ai_accepted" | "manual" | "uncategorized";
+/** "business" = the business's default subcategory (the progress report counts it as "keyword"). */
+export type CategorizationSource = ProgressSource | "business";
 
 export interface Transaction {
   id: number;
@@ -120,6 +122,9 @@ export interface Transaction {
   pending_suggestion?: CategorySuggestion | null;
   /** what the statement line said beyond the name; keys are absent when it didn't say */
   details?: TransactionDetails;
+  business?: { id: number; name: string } | null;
+  /** the owner's "I remember: ..." */
+  memo?: string | null;
 }
 
 /** Mirrors `TransactionPresenter#details` (API). */
@@ -181,6 +186,7 @@ export interface TransactionFilters {
   q?: string;
   /** "true": only transactions marked "no idea" */
   unknown?: string;
+  business_id?: string;
   page?: number;
   per_page?: number;
 }
@@ -470,7 +476,7 @@ export interface CategorizationProgressMonth {
   /** "YYYY-MM" */
   month: string;
   total: number;
-  counts: Record<CategorizationSource, number>;
+  counts: Record<ProgressSource, number>;
   /** share categorized by keyword rules, null without transactions */
   keyword_share: number | null;
 }
@@ -561,4 +567,51 @@ export interface MarketSettings {
   brapi_configured: boolean;
   masked_brapi_token: string | null;
   brapi_from_env: boolean;
+}
+
+export type BusinessKind = "company" | "person" | "unknown";
+
+/** Mirrors `BusinessPresenter` (API). */
+export interface Business {
+  id: number;
+  name: string;
+  named_by_owner: boolean;
+  kind: BusinessKind;
+  notes: string | null;
+  default_subcategory: { id: number; name: string; color_code?: string | null } | null;
+  /** the names and documents it shows up under on statements */
+  aliases: { id: number; key: string; label: string; source: "document" | "name" | "manual" }[];
+  /** one per branch (full CNPJ, 14 digits) */
+  locations: { id: number; cnpj: string }[];
+  stats: {
+    transactions_count: number;
+    spent: number;
+    received: number;
+    /** "YYYY-MM-DD" */
+    first_date: string | null;
+    last_date: string | null;
+  };
+}
+
+/** `GET /businesses/:id` adds the overview. */
+export interface BusinessDetail extends Business {
+  /** 12 months up to its last transaction; debits only */
+  monthly: { month: string; count: number; spent: number }[];
+  subcategories: { id: number; name: string | null; category_name: string | null; color_code: string | null; count: number; amount: number }[];
+}
+
+export interface BusinessesPage {
+  businesses: Business[];
+  meta: { total_count: number; page: number; per_page: number; sort: BusinessSort };
+}
+
+export type BusinessSort = "spent_desc" | "count_desc" | "recent" | "name_asc";
+
+export interface BusinessMergeSuggestion {
+  /** the business with more transactions; the other one would move into it */
+  target: Business;
+  other: Business;
+  confidence: number;
+  reason: "same_name" | "name_prefix";
+  alias_keys: [string, string];
 }
