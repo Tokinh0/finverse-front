@@ -8,6 +8,8 @@ export interface RawMonthlyStatement {
   last_transaction_date?: string;
   status?: string;
   transactions_count?: number;
+  /** the issuing bank's key (`sicredi`, `caixa`), set by the parser that read the file */
+  bank?: string | null;
 }
 
 export class MonthlyStatementPresenter {
@@ -21,6 +23,7 @@ export class MonthlyStatementPresenter {
   firstDate: string | null;
   lastDate: string | null;
   transactionsCount: number | null;
+  bank: string | null;
 
   constructor(raw: RawMonthlyStatement) {
     this.id = raw.id;
@@ -32,6 +35,7 @@ export class MonthlyStatementPresenter {
     this.firstDate = raw.first_transaction_date || null;
     this.lastDate = raw.last_transaction_date || null;
     this.transactionsCount = raw.transactions_count ?? null;
+    this.bank = raw.bank ?? null;
   }
 
   static parseMany(data: RawMonthlyStatement[]): MonthlyStatementPresenter[] {

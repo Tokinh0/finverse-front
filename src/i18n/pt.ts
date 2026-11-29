@@ -191,7 +191,7 @@ export const pt: Messages = {
   },
   statements: {
     title: "Extratos",
-    help: "Importe extratos do Sicredi (conta corrente ou cartão, CSV ou PDF). As transações deles aparecem na lista abaixo.",
+    help: "Importe extratos do Sicredi (conta corrente ou cartão, CSV ou PDF) ou da Caixa (PDF da conta corrente compartilhado pelo app). As transações deles aparecem na lista abaixo.",
     count: (n: number) => `${n} ${n === 1 ? "importado" : "importados"}`,
     show: "Mostrar extratos",
     hide: "Ocultar extratos",
@@ -200,6 +200,7 @@ export const pt: Messages = {
     uploading: "Importando...",
     columns: {
       filename: "Arquivo",
+      bank: "Banco",
       period: "Período",
       transactions: "Transações",
       status: "Situação",
@@ -423,6 +424,8 @@ export const pt: Messages = {
     allSubcategories: "Todas as subcategorias",
     type: "Tipo",
     allTypes: "Todos os tipos",
+    bank: "Banco",
+    allBanks: "Todos os bancos",
     search: "Buscar",
     searchPlaceholder: "Buscar pelo nome...",
     details: {

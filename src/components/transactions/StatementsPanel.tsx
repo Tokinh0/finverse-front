@@ -7,6 +7,7 @@ import type { MonthlyStatementPresenter } from "../../presenters/MonthlyStatemen
 import { SummaryLinePresenter } from "../../presenters/SummaryLinePresenter";
 import { formatIsoDate } from "../../utils/dates";
 import UploadSummaryModal from "../UploadSummaryModal";
+import { bankName } from "../../utils/banks";
 
 interface Props {
   /** null while loading */
@@ -122,6 +123,7 @@ export default function StatementsPanel({ statements, loadError, selectedId, onS
                 <thead>
                   <tr>
                     <th scope="col">{st.columns.filename}</th>
+                    <th scope="col">{st.columns.bank}</th>
                     <th scope="col">{st.columns.period}</th>
                     <th scope="col" className="text-end">{st.columns.transactions}</th>
                     <th scope="col">{st.columns.status}</th>
@@ -135,6 +137,7 @@ export default function StatementsPanel({ statements, loadError, selectedId, onS
                     return (
                       <tr key={s.id} className={selected ? "table-active" : undefined} aria-current={selected || undefined}>
                         <td className="text-break">{s.filename}</td>
+                        <td className="text-nowrap">{bankName(s.bank) ?? "—"}</td>
                         <td className="text-nowrap">{period(s)}</td>
                         <td className="text-end">{s.transactionsCount ?? "—"}</td>
                         <td>

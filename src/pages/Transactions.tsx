@@ -17,6 +17,7 @@ import { formatIsoDate } from "../utils/dates";
 import { formatCurrency } from "../utils/formatter";
 import { messages } from "../i18n/locale";
 import SortableHeader from "../components/SortableHeader";
+import { bankName } from "../utils/banks";
 import {
   DEFAULT_SORT,
   TRANSACTION_SORTS,
@@ -33,7 +34,7 @@ interface Props {
 const PER_PAGE = 50;
 // Everything here lives in the URL, so links and the back button keep it. `month` (older links,
 // e.g. from Financial health) is read as that month's date range.
-const FILTER_KEYS = ["from", "to", "monthly_statement_id", "category_id", "subcategory_id", "transaction_type", "q", "unknown"] as const;
+const FILTER_KEYS = ["from", "to", "monthly_statement_id", "bank", "category_id", "subcategory_id", "transaction_type", "q", "unknown"] as const;
 type FilterKey = (typeof FILTER_KEYS)[number] | "sort" | "page";
 const BULK_CONFIDENCE = 0.9;
 
@@ -174,6 +175,7 @@ export default function Transactions({ showTotals }: Props) {
   const page = filters.page ?? 1;
   const hasFilters = FILTER_KEYS.some((key) => filters[key]);
   const statementId = filters.monthly_statement_id ?? null;
+  const banks = data?.meta.banks ?? [];
   const selectedStatement = statementId ? statements?.find((s) => String(s.id) === statementId) : undefined;
 
   const clearFilters = () => {
@@ -278,6 +280,22 @@ export default function Transactions({ showTotals }: Props) {
               checked={filters.unknown === "true"}
               onChange={(e) => updateFilters({ unknown: e.target.checked ? "true" : "" })}
             />
+            {(banks.length > 1 || filters.bank) && (
+              <Form.Select
+                size="sm"
+                className="w-auto"
+                aria-label={tx.bank}
+                value={filters.bank ?? ""}
+                onChange={(e) => updateFilters({ bank: e.target.value })}
+              >
+                <option value="">{tx.allBanks}</option>
+                {[...new Set([...banks, ...(filters.bank ? [filters.bank] : [])])].map((bank) => (
+                  <option key={bank} value={bank}>
+                    {bankName(bank)}
+                  </option>
+                ))}
+              </Form.Select>
+            )}
             {statementId && (
               <Badge bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 fw-normal" data-testid="statement-filter">
                 {tx.statementFilter(selectedStatement?.filename ?? `#${statementId}`)}

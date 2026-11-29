@@ -147,6 +147,8 @@ export interface TransactionsPage {
     per_page: number;
     /** months that have transactions, "YYYY-MM", newest first */
     months: string[];
+    /** banks that have statements (keys such as "sicredi"), sorted */
+    banks?: string[];
     /** the sort applied (the default when none or an unknown one was asked for) */
     sort?: TransactionSort;
     /** the date range applied, ISO dates; null when that end is open */
@@ -174,6 +176,8 @@ export interface TransactionFilters {
   from?: string;
   to?: string;
   monthly_statement_id?: string;
+  /** a bank key: only transactions from that bank's statements */
+  bank?: string;
   sort?: string;
   category_id?: string;
   subcategory_id?: string;

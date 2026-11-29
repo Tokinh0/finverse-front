@@ -192,7 +192,7 @@ export const en = {
   },
   statements: {
     title: "Statements",
-    help: "Import Sicredi statements (checking account or credit card, CSV or PDF). Their transactions appear in the list below.",
+    help: "Import statements from Sicredi (checking account or credit card, CSV or PDF) or Caixa (checking account PDF shared from the app). Their transactions appear in the list below.",
     count: (n: number) => `${n} imported`,
     show: "Show statements",
     hide: "Hide statements",
@@ -201,6 +201,7 @@ export const en = {
     uploading: "Importing...",
     columns: {
       filename: "File",
+      bank: "Bank",
       period: "Period",
       transactions: "Transactions",
       status: "Status",
@@ -423,6 +424,8 @@ export const en = {
     allSubcategories: "All subcategories",
     type: "Type",
     allTypes: "All types",
+    bank: "Bank",
+    allBanks: "All banks",
     search: "Search",
     searchPlaceholder: "Search name...",
     details: {
