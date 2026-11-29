@@ -44,6 +44,13 @@ describe("StatementsPanel", () => {
     expect(rows[0]).toHaveTextContent("processed");
   });
 
+  it("shows the bank each statement came from", () => {
+    renderPanel({ statements: MonthlyStatementPresenter.parseMany([raw(1, "2025-01-01", { bank: "caixa" }), raw(2, "2025-02-01", { bank: null })]) });
+
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getAllByRole("cell")[1].textContent)).toEqual(["—", "Caixa"]);
+  });
+
   it("is collapsed unless asked to open, and toggles", async () => {
     renderPanel({ defaultOpen: false });
 

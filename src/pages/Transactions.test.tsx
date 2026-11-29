@@ -288,6 +288,25 @@ describe("Transactions", () => {
       expect(screen.getByTestId("location")).toHaveTextContent(/^$/);
     });
 
+    it("filters by bank once statements come from more than one", async () => {
+      vi.mocked(transactionsApi.list).mockResolvedValue(transactionsPage([transaction()], { banks: ["caixa", "sicredi"] }));
+      renderPage();
+      await screen.findByText("LANCHONETE EXEMPLO");
+
+      await userEvent.selectOptions(screen.getByRole("combobox", { name: "Bank" }), "Caixa");
+
+      expect(screen.getByTestId("location")).toHaveTextContent("?bank=caixa");
+      await waitFor(() => expect(transactionsApi.list).toHaveBeenLastCalledWith({ bank: "caixa", page: 1, per_page: 50 }));
+    });
+
+    it("hides the bank filter while every statement is from one bank", async () => {
+      vi.mocked(transactionsApi.list).mockResolvedValue(transactionsPage([transaction()], { banks: ["sicredi"] }));
+      renderPage();
+      await screen.findByText("LANCHONETE EXEMPLO");
+
+      expect(screen.queryByRole("combobox", { name: "Bank" })).not.toBeInTheDocument();
+    });
+
     it("ignores an unknown sort in the URL", async () => {
       renderPage("/transactions?sort=bogus");
 
