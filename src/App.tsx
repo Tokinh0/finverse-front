@@ -11,6 +11,8 @@ import PortfolioDashboard from "./pages/PortfolioDashboard";
 import ProfilePicker from "./pages/ProfilePicker";
 import Settings from "./pages/Settings";
 import Suggestions from "./pages/Suggestions";
+import Businesses from "./pages/Businesses";
+import BusinessDetail from "./pages/BusinessDetail";
 import Transactions from "./pages/Transactions";
 import FinancialHealth from "./pages/reports/FinancialHealth";
 import MonthlyByCategory from "./pages/reports/MonthlyByCategory";
@@ -47,6 +49,8 @@ function AppRoutes() {
         {/* Statements live on the transactions page now; open its statements panel. */}
         <Route path="/statements" element={<Navigate to="/transactions?statements=open" replace />} />
         <Route path="/transactions" element={<Transactions showTotals={showTotals} />} />
+        <Route path="/businesses" element={<Businesses showTotals={showTotals} />} />
+        <Route path="/businesses/:id" element={<BusinessDetail showTotals={showTotals} />} />
         <Route path="/alerts" element={<ChargeAlerts showTotals={showTotals} />} />
         <Route path="/categorization" element={<Categorization />} />
         {/* the two pages it replaced */}

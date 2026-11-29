@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { CategorizationProgressMonth, CategorizationSource } from "../../types";
+import type { CategorizationProgressMonth, ProgressSource } from "../../types";
 import { INK, formatPct, shortMonth } from "../../utils/health";
 import { SOURCE_COLORS, STACK_ORDER, progressHeadline, sourceLabel } from "../../utils/suggestions";
 import { useI18n } from "../../i18n/context";
@@ -11,7 +11,7 @@ interface Props {
 interface TooltipProps {
   active?: boolean;
   label?: string;
-  payload?: { dataKey: CategorizationSource; payload: Record<string, number> }[];
+  payload?: { dataKey: ProgressSource; payload: Record<string, number> }[];
 }
 
 const share = (count: number, total: number) => (total ? count / total : null);
