@@ -48,6 +48,21 @@ describe("Transactions", () => {
     expect(screen.getByTestId("transactions-summary")).toHaveTextContent(/2 transactions · R\$\s?5\.060,28/);
   });
 
+  it("shows what the statement line said under the name", async () => {
+    vi.mocked(transactionsApi.list).mockResolvedValue(
+      transactionsPage([
+        transaction({
+          details: { transaction_time: "18:52", purchase_mode: "in_person", city: "Cidade Exemplo", processor: "ifood" },
+        }),
+      ]),
+    );
+    renderPage();
+
+    expect(await screen.findByLabelText("Statement details")).toHaveTextContent(
+      "18:52 · In person · Cidade Exemplo · via iFood",
+    );
+  });
+
   it("hides amounts when totals are hidden", async () => {
     renderPage("/transactions", false);
 

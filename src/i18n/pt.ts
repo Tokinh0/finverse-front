@@ -425,6 +425,13 @@ export const pt: Messages = {
     allTypes: "Todos os tipos",
     search: "Buscar",
     searchPlaceholder: "Buscar pelo nome...",
+    details: {
+      online: "Online",
+      inPerson: "Presencial",
+      via: (processor: string) => `via ${processor}`,
+      installment: (value: string) => `parcela ${value}`,
+      label: "Detalhes do extrato",
+    },
     onlyUnknown: "Só transações que não lembro",
     columns: { date: "Data", name: "Nome", category: "Categoria / Subcategoria", type: "Tipo", amount: "Valor" },
     types: { debit: "Débito", credit: "Crédito", unknown: "Desconhecido" },

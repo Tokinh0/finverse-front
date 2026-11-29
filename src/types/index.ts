@@ -118,6 +118,24 @@ export interface Transaction {
   /** the owner said "no idea": stays in Outros, gets no more suggestions */
   unknown_marked?: boolean;
   pending_suggestion?: CategorySuggestion | null;
+  /** what the statement line said beyond the name; keys are absent when it didn't say */
+  details?: TransactionDetails;
+}
+
+/** Mirrors `TransactionPresenter#details` (API). */
+export interface TransactionDetails {
+  /** CNPJ/CPF digits, or a masked CPF as printed ("***.123.456-**") */
+  counterparty_document?: string;
+  counterparty_document_kind?: "cnpj" | "cpf" | "masked_cpf";
+  counterparty_name?: string;
+  /** payment processor behind a card charge: "ifood", "mercado_pago", ... */
+  processor?: string;
+  city?: string;
+  purchase_mode?: "online" | "in_person";
+  /** "HH:MM", local time as printed */
+  transaction_time?: string;
+  /** "02/10" = 2nd of 10 installments */
+  installment?: string;
 }
 
 export interface TransactionsPage {

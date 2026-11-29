@@ -425,6 +425,13 @@ export const en = {
     allTypes: "All types",
     search: "Search",
     searchPlaceholder: "Search name...",
+    details: {
+      online: "Online",
+      inPerson: "In person",
+      via: (processor: string) => `via ${processor}`,
+      installment: (value: string) => `installment ${value}`,
+      label: "Statement details",
+    },
     onlyUnknown: "Only transactions I can't remember",
     columns: { date: "Date", name: "Name", category: "Category / Subcategory", type: "Type", amount: "Amount" },
     types: { debit: "Debit", credit: "Credit", unknown: "Unknown" } as Record<string, string>,
